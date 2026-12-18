@@ -167,3 +167,122 @@ La última vacunación sale de `buscar(a => a.motivo.includes("Vacunación"))`, 
 | Eliminar el primero | O(1) | O(n) (`shift` corre todo) | gana la lista |
 
 Para un historial clínico casi siempre se agrega al final y se recorre completo, así que la lista funciona bien. Si se necesitara saltar a "la atención número 50", el arreglo sería mejor.
+
+## MiniReto 5: La cola de la recepción
+
+`src/Cola.js` reutiliza `Nodo`. Guarda `frente` (por donde salen), `final` (por donde entran) y `cantidad`. Un turno es un objeto `{ mascota, tutor, horaLlegada, motivo }`.
+
+### Dibujo
+
+```
+encolar Lola, Toby, Mía:
+frente → [Lola] → [Toby] → [Mía] ← final
+
+desencolar (sale Lola):
+frente → [Toby] → [Mía] ← final
+```
+
+Si al desencolar la cola queda vacía, `frente` y `final` pasan los dos a `null`. Si no hiciera eso, `final` seguiría apuntando a un nodo que ya salió.
+
+### Pruebas (`node pruebas/cola.js`)
+
+Todas dan OK: desencolar en cola vacía devuelve null; con 5 turnos el tamaño es 5; `verFrente` muestra a Lola sin sacarla; salen en orden de llegada (Lola, Toby, Mía, Max, Luna); al vaciarse, `frente` y `final` quedan en `null`.
+
+### Medición: 100.000 turnos que entran y salen
+
+| Estructura | Tiempo |
+|---|---|
+| Cola con nodos | 22,49 ms |
+| Arreglo con `push` y `shift` | 755,55 ms |
+
+`shift` saca el primer elemento del arreglo y corre todos los demás una posición hacia adelante, así que cada salida cuesta O(n) y vaciar la cola completa cuesta O(n²). En la cola con nodos sacar el frente es solo mover una referencia: O(1).
+
+### Complejidad
+
+| Método | Tiempo |
+|---|---|
+| encolar | O(1) |
+| desencolar | O(1) |
+| verFrente, estaVacia, tamanio | O(1) |
+
+## MiniReto 6: Urgencias primero
+
+`src/Recepcion.js` tiene dos colas, `urgencias` y `generales`. `registrarLlegada(turno)` mete el turno en la cola que le toca y `llamarSiguiente()` saca primero de urgencias y, solo si está vacía, de generales. Si no hay nadie, devuelve `null`.
+
+### Cálculo a mano (antes de programar)
+
+Reglas: un consultorio, 20 minutos por atención, solo se llama a quien ya llegó.
+
+| Hora | ¿Quién espera? | Pasa | Termina | Espera |
+|---|---|---|---|---|
+| 8:00 | Toby (G) | Toby | 8:20 | 0 min |
+| 8:20 | Max (G), Luna (U), Simón (G) | Luna (urgencia) | 8:40 | 10 min |
+| 8:40 | Max, Simón, Kira (U), Nala (G) | Kira (urgencia) | 9:00 | 15 min |
+| 9:00 | Max, Simón, Nala, Rocky (U) | Rocky (urgencia) | 9:20 | 0 min |
+| 9:20 | Max, Simón, Nala | Max | 9:40 | 75 min |
+| 9:40 | Simón, Nala | Simón | 10:00 | 80 min |
+| 10:00 | Nala | Nala | 10:20 | 80 min |
+
+- Promedio urgencias: (10 + 15 + 0) / 3 = **8,33 min**.
+- Promedio generales: (0 + 75 + 80 + 80) / 4 = **58,75 min**.
+
+Toby pasa primero aunque sea general porque a las 8:00 es el único que ha llegado.
+
+### Simulación (`node src/simulacion.js`)
+
+El programa avanza minuto a minuto desde las 8:00. En cada minuto primero registra a quienes llegan y después, si el consultorio está libre, llama al siguiente. El resultado es igual al cálculo a mano: mismo orden (Toby, Luna, Kira, Rocky, Max, Simón, Nala), espera promedio de urgencias 8,33 min y de generales 58,75 min.
+
+Un detalle importante: a las 8:20 llega Simón justo cuando se libera el consultorio. Por eso registro las llegadas antes de llamar; si lo hiciera al revés, Simón quedaría por fuera de ese minuto (aunque igual no pasaría, porque Luna es urgencia).
+
+### Lo que muestra
+
+La prioridad funciona para las urgencias (8 minutos de espera promedio), pero los generales esperan casi una hora. Con un solo consultorio y tres urgencias seguidas, Max llega a las 8:05 y no lo atienden sino hasta las 9:20.
+
+## MiniReto 7: Deshacer y rehacer con pilas
+
+### Pila con nodos
+
+`src/Pila.js` apila y desapila siempre por el `tope`. Con nodos, apilar es crear un nodo que apunta al tope actual y moverlo; desapilar es mover el tope a su `siguiente`. Las dos son O(1), igual que `verTope`, `estaVacia` y `tamanio`. Con un arreglo también se podría (`push` y `pop` son O(1)), pero usar nodos me deja reutilizar la clase `Nodo` y no depende de cómo JavaScript agranda los arreglos por dentro.
+
+### Editor
+
+`src/Editor.js` envuelve el `RegistroClinico`. Cada cambio se guarda como una acción `{ tipo, mascota, atencion, anterior }` en la pila de deshacer.
+
+- **deshacer:** saca la última acción y hace lo contrario (si fue agregar, elimina; si fue eliminar, devuelve la atención a su lugar usando `anterior`). La acción pasa a la pila de rehacer.
+- **rehacer:** saca de la pila de rehacer, vuelve a hacer la acción y la regresa a la pila de deshacer.
+- **acción nueva:** vacía la pila de rehacer, porque ya no tiene sentido rehacer algo que venía de otra historia.
+
+### Traza (`node pruebas/editor.js`)
+
+| Paso | Historial de Lola | Pila deshacer (tope primero) | Pila rehacer (tope primero) |
+|---|---|---|---|
+| 1. agregar A | [A] | agregar A | vacía |
+| 2. agregar B | [A, B] | agregar B, agregar A | vacía |
+| 3. eliminar A | [B] | eliminar A, agregar B, agregar A | vacía |
+| 4. deshacer | [A, B] | agregar B, agregar A | eliminar A |
+| 5. deshacer | [A] | agregar A | agregar B, eliminar A |
+| 6. rehacer | [A, B] | agregar B, agregar A | eliminar A |
+| 7. agregar C | [A, B, C] | agregar C, agregar B, agregar A | vacía |
+| 8. rehacer | [A, B, C] | agregar C, agregar B, agregar A | vacía |
+
+En el paso 4 la A vuelve a su lugar original (antes de B) y no al final, porque la acción guardó que no tenía ninguna atención antes y se insertó al inicio. El paso 8 no hace nada y devuelve `null`: el paso 7 fue una acción nueva y vació la pila de rehacer. Deshacer con la pila vacía también devuelve `null` sin romper el programa.
+
+## MiniReto 8: Recepción y registro conectados, v0.2
+
+`node src/simulacion.js` ahora hace la mañana completa:
+
+1. Simula la recepción con urgencias primero (igual que el MiniReto 6).
+2. Cada atención que termina se anota en el historial de la mascota con el `Editor`.
+3. Simula un error real de recepción: la atención de Kira (herida en pata) se anota por equivocación en el historial de Luna. Con `deshacer()` se quita de Luna y después se anota en Kira.
+4. Llamar al siguiente con la recepción vacía muestra "no hay pacientes esperando" en lugar de romper el programa.
+
+Resultado: las 7 atenciones quedan cada una en el historial correcto, y el de Luna solo tiene su intoxicación.
+
+### Estructuras del proyecto
+
+| Estructura | Principio | Uso en Patitas | Complejidad principal |
+|---|---|---|---|
+| ListaEnlazada | secuencia de nodos enlazados | historial clínico de cada mascota | agregar al final O(1), buscar y eliminar O(n) |
+| Cola | FIFO: el primero que llega sale primero | turnos de urgencias y de consultas generales | encolar y desencolar O(1) |
+| Pila | LIFO: el último que entra sale primero | deshacer y rehacer cambios en el registro | apilar y desapilar O(1) |
+| Map | llave → valor | nombre de la mascota → su historial | buscar por nombre O(1) en promedio |
