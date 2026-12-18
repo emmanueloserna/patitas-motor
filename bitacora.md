@@ -237,3 +237,32 @@ Un detalle importante: a las 8:20 llega Simón justo cuando se libera el consult
 ### Lo que muestra
 
 La prioridad funciona para las urgencias (8 minutos de espera promedio), pero los generales esperan casi una hora. Con un solo consultorio y tres urgencias seguidas, Max llega a las 8:05 y no lo atienden sino hasta las 9:20.
+
+## MiniReto 7: Deshacer y rehacer con pilas
+
+### Pila con nodos
+
+`src/Pila.js` apila y desapila siempre por el `tope`. Con nodos, apilar es crear un nodo que apunta al tope actual y moverlo; desapilar es mover el tope a su `siguiente`. Las dos son O(1), igual que `verTope`, `estaVacia` y `tamanio`. Con un arreglo también se podría (`push` y `pop` son O(1)), pero usar nodos me deja reutilizar la clase `Nodo` y no depende de cómo JavaScript agranda los arreglos por dentro.
+
+### Editor
+
+`src/Editor.js` envuelve el `RegistroClinico`. Cada cambio se guarda como una acción `{ tipo, mascota, atencion, anterior }` en la pila de deshacer.
+
+- **deshacer:** saca la última acción y hace lo contrario (si fue agregar, elimina; si fue eliminar, devuelve la atención a su lugar usando `anterior`). La acción pasa a la pila de rehacer.
+- **rehacer:** saca de la pila de rehacer, vuelve a hacer la acción y la regresa a la pila de deshacer.
+- **acción nueva:** vacía la pila de rehacer, porque ya no tiene sentido rehacer algo que venía de otra historia.
+
+### Traza (`node pruebas/editor.js`)
+
+| Paso | Historial de Lola | Pila deshacer (tope primero) | Pila rehacer (tope primero) |
+|---|---|---|---|
+| 1. agregar A | [A] | agregar A | vacía |
+| 2. agregar B | [A, B] | agregar B, agregar A | vacía |
+| 3. eliminar A | [B] | eliminar A, agregar B, agregar A | vacía |
+| 4. deshacer | [A, B] | agregar B, agregar A | eliminar A |
+| 5. deshacer | [A] | agregar A | agregar B, eliminar A |
+| 6. rehacer | [A, B] | agregar B, agregar A | eliminar A |
+| 7. agregar C | [A, B, C] | agregar C, agregar B, agregar A | vacía |
+| 8. rehacer | [A, B, C] | agregar C, agregar B, agregar A | vacía |
+
+En el paso 4 la A vuelve a su lugar original (antes de B) y no al final, porque la acción guardó que no tenía ninguna atención antes y se insertó al inicio. El paso 8 no hace nada y devuelve `null`: el paso 7 fue una acción nueva y vació la pila de rehacer. Deshacer con la pila vacía también devuelve `null` sin romper el programa.
