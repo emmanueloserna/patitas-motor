@@ -204,3 +204,36 @@ Todas dan OK: desencolar en cola vacía devuelve null; con 5 turnos el tamaño e
 | encolar | O(1) |
 | desencolar | O(1) |
 | verFrente, estaVacia, tamanio | O(1) |
+
+## MiniReto 6: Urgencias primero
+
+`src/Recepcion.js` tiene dos colas, `urgencias` y `generales`. `registrarLlegada(turno)` mete el turno en la cola que le toca y `llamarSiguiente()` saca primero de urgencias y, solo si está vacía, de generales. Si no hay nadie, devuelve `null`.
+
+### Cálculo a mano (antes de programar)
+
+Reglas: un consultorio, 20 minutos por atención, solo se llama a quien ya llegó.
+
+| Hora | ¿Quién espera? | Pasa | Termina | Espera |
+|---|---|---|---|---|
+| 8:00 | Toby (G) | Toby | 8:20 | 0 min |
+| 8:20 | Max (G), Luna (U), Simón (G) | Luna (urgencia) | 8:40 | 10 min |
+| 8:40 | Max, Simón, Kira (U), Nala (G) | Kira (urgencia) | 9:00 | 15 min |
+| 9:00 | Max, Simón, Nala, Rocky (U) | Rocky (urgencia) | 9:20 | 0 min |
+| 9:20 | Max, Simón, Nala | Max | 9:40 | 75 min |
+| 9:40 | Simón, Nala | Simón | 10:00 | 80 min |
+| 10:00 | Nala | Nala | 10:20 | 80 min |
+
+- Promedio urgencias: (10 + 15 + 0) / 3 = **8,33 min**.
+- Promedio generales: (0 + 75 + 80 + 80) / 4 = **58,75 min**.
+
+Toby pasa primero aunque sea general porque a las 8:00 es el único que ha llegado.
+
+### Simulación (`node src/simulacion.js`)
+
+El programa avanza minuto a minuto desde las 8:00. En cada minuto primero registra a quienes llegan y después, si el consultorio está libre, llama al siguiente. El resultado es igual al cálculo a mano: mismo orden (Toby, Luna, Kira, Rocky, Max, Simón, Nala), espera promedio de urgencias 8,33 min y de generales 58,75 min.
+
+Un detalle importante: a las 8:20 llega Simón justo cuando se libera el consultorio. Por eso registro las llegadas antes de llamar; si lo hiciera al revés, Simón quedaría por fuera de ese minuto (aunque igual no pasaría, porque Luna es urgencia).
+
+### Lo que muestra
+
+La prioridad funciona para las urgencias (8 minutos de espera promedio), pero los generales esperan casi una hora. Con un solo consultorio y tres urgencias seguidas, Max llega a las 8:05 y no lo atienden sino hasta las 9:20.
