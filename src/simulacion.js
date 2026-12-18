@@ -1,6 +1,8 @@
 // Simula la mañana minuto a minuto: un consultorio, 20 minutos por atención.
 // Solo se puede llamar a quien ya llegó.
 const Recepcion = require("./Recepcion");
+const RegistroClinico = require("./RegistroClinico");
+const Editor = require("./Editor");
 const { llegadas } = require("./llegadasManana");
 
 const DURACION = 20;
@@ -48,6 +50,21 @@ function promedioEspera(atendidos, tipo) {
   return grupo.reduce((suma, a) => suma + a.espera, 0) / grupo.length;
 }
 
+// Registra en el historial de cada mascota la atención que terminó, usando el editor.
+// Simula un error de recepción: la atención de Kira se anota en Luna, se deshace y se anota bien.
+function registrarManana(atendidos, editor) {
+  for (const a of atendidos) {
+    const atencion = { fecha: "18/12", hora: a.atencion, motivo: a.motivo, tipo: a.tipo };
+    if (a.mascota === "Kira") {
+      editor.agregar("Luna", atencion);
+      console.log(`Error: la atención de Kira (${a.motivo}) quedó en el historial de Luna.`);
+      editor.deshacer();
+      console.log("Deshacer: se quitó del historial de Luna.");
+    }
+    editor.agregar(a.mascota, atencion);
+  }
+}
+
 if (require.main === module) {
   const atendidos = simularManana(llegadas);
   console.table(atendidos.map((a) => ({ mascota: a.mascota, tipo: a.tipo, llegada: a.horaLlegada, atención: a.atencion, "espera (min)": a.espera })));
@@ -56,6 +73,20 @@ if (require.main === module) {
 
   const vacia = new Recepcion();
   console.log("Llamar con la recepción vacía:", vacia.llamarSiguiente() ?? "no hay pacientes esperando");
+
+  console.log("\nRegistro de las atenciones en los historiales:");
+  const registro = new RegistroClinico();
+  registrarManana(atendidos, new Editor(registro));
+
+  console.log("\nHistoriales al final de la mañana:");
+  let total = 0;
+  for (const mascota of registro.mascotas()) {
+    const historial = registro.obtenerHistorial(mascota);
+    total += historial.obtenerTamanio();
+    const lineas = historial.aArreglo().map((a) => `${a.hora} ${a.motivo}`).join(" | ");
+    console.log(`  ${mascota.padEnd(6)} (${historial.obtenerTamanio()}): ${lineas}`);
+  }
+  console.log(`Atenciones registradas: ${total}`);
 }
 
-module.exports = { simularManana, promedioEspera, aMinutos, aHora };
+module.exports = { simularManana, promedioEspera, registrarManana, aMinutos, aHora };

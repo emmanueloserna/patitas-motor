@@ -266,3 +266,23 @@ La prioridad funciona para las urgencias (8 minutos de espera promedio), pero lo
 | 8. rehacer | [A, B, C] | agregar C, agregar B, agregar A | vacía |
 
 En el paso 4 la A vuelve a su lugar original (antes de B) y no al final, porque la acción guardó que no tenía ninguna atención antes y se insertó al inicio. El paso 8 no hace nada y devuelve `null`: el paso 7 fue una acción nueva y vació la pila de rehacer. Deshacer con la pila vacía también devuelve `null` sin romper el programa.
+
+## MiniReto 8: Recepción y registro conectados, v0.2
+
+`node src/simulacion.js` ahora hace la mañana completa:
+
+1. Simula la recepción con urgencias primero (igual que el MiniReto 6).
+2. Cada atención que termina se anota en el historial de la mascota con el `Editor`.
+3. Simula un error real de recepción: la atención de Kira (herida en pata) se anota por equivocación en el historial de Luna. Con `deshacer()` se quita de Luna y después se anota en Kira.
+4. Llamar al siguiente con la recepción vacía muestra "no hay pacientes esperando" en lugar de romper el programa.
+
+Resultado: las 7 atenciones quedan cada una en el historial correcto, y el de Luna solo tiene su intoxicación.
+
+### Estructuras del proyecto
+
+| Estructura | Principio | Uso en Patitas | Complejidad principal |
+|---|---|---|---|
+| ListaEnlazada | secuencia de nodos enlazados | historial clínico de cada mascota | agregar al final O(1), buscar y eliminar O(n) |
+| Cola | FIFO: el primero que llega sale primero | turnos de urgencias y de consultas generales | encolar y desencolar O(1) |
+| Pila | LIFO: el último que entra sale primero | deshacer y rehacer cambios en el registro | apilar y desapilar O(1) |
+| Map | llave → valor | nombre de la mascota → su historial | buscar por nombre O(1) en promedio |
