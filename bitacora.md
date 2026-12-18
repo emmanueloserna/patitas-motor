@@ -167,3 +167,40 @@ La última vacunación sale de `buscar(a => a.motivo.includes("Vacunación"))`, 
 | Eliminar el primero | O(1) | O(n) (`shift` corre todo) | gana la lista |
 
 Para un historial clínico casi siempre se agrega al final y se recorre completo, así que la lista funciona bien. Si se necesitara saltar a "la atención número 50", el arreglo sería mejor.
+
+## MiniReto 5: La cola de la recepción
+
+`src/Cola.js` reutiliza `Nodo`. Guarda `frente` (por donde salen), `final` (por donde entran) y `cantidad`. Un turno es un objeto `{ mascota, tutor, horaLlegada, motivo }`.
+
+### Dibujo
+
+```
+encolar Lola, Toby, Mía:
+frente → [Lola] → [Toby] → [Mía] ← final
+
+desencolar (sale Lola):
+frente → [Toby] → [Mía] ← final
+```
+
+Si al desencolar la cola queda vacía, `frente` y `final` pasan los dos a `null`. Si no hiciera eso, `final` seguiría apuntando a un nodo que ya salió.
+
+### Pruebas (`node pruebas/cola.js`)
+
+Todas dan OK: desencolar en cola vacía devuelve null; con 5 turnos el tamaño es 5; `verFrente` muestra a Lola sin sacarla; salen en orden de llegada (Lola, Toby, Mía, Max, Luna); al vaciarse, `frente` y `final` quedan en `null`.
+
+### Medición: 100.000 turnos que entran y salen
+
+| Estructura | Tiempo |
+|---|---|
+| Cola con nodos | 22,49 ms |
+| Arreglo con `push` y `shift` | 755,55 ms |
+
+`shift` saca el primer elemento del arreglo y corre todos los demás una posición hacia adelante, así que cada salida cuesta O(n) y vaciar la cola completa cuesta O(n²). En la cola con nodos sacar el frente es solo mover una referencia: O(1).
+
+### Complejidad
+
+| Método | Tiempo |
+|---|---|
+| encolar | O(1) |
+| desencolar | O(1) |
+| verFrente, estaVacia, tamanio | O(1) |
