@@ -48,6 +48,70 @@ class ListaEnlazada {
     return resultado;
   }
 
+  // O(n): devuelve el primer dato que cumple la condición, o null.
+  buscar(condicion) {
+    let actual = this.cabeza;
+    while (actual !== null) {
+      if (condicion(actual.dato)) {
+        return actual.dato;
+      }
+      actual = actual.siguiente;
+    }
+    return null;
+  }
+
+  // O(n): inserta un dato justo después del primer nodo que cumple la condición.
+  // Devuelve true si lo insertó y false si no encontró el nodo.
+  insertarDespuesDe(condicion, dato) {
+    let actual = this.cabeza;
+    while (actual !== null) {
+      if (condicion(actual.dato)) {
+        const nuevo = new Nodo(dato);
+        nuevo.siguiente = actual.siguiente;
+        actual.siguiente = nuevo;
+        if (actual === this.cola) {
+          this.cola = nuevo;
+        }
+        this.tamanio++;
+        return true;
+      }
+      actual = actual.siguiente;
+    }
+    return false;
+  }
+
+  // O(n): elimina el primer nodo que cumple la condición y devuelve su dato, o null.
+  eliminar(condicion) {
+    if (this.cabeza === null) {
+      return null;
+    }
+    // Caso 1: el nodo a eliminar es la cabeza
+    if (condicion(this.cabeza.dato)) {
+      const eliminado = this.cabeza;
+      this.cabeza = eliminado.siguiente;
+      if (this.cabeza === null) {
+        this.cola = null;
+      }
+      this.tamanio--;
+      return eliminado.dato;
+    }
+    // Caso 2 y 3: nodo del medio o la cola. Necesito el nodo anterior.
+    let anterior = this.cabeza;
+    while (anterior.siguiente !== null) {
+      if (condicion(anterior.siguiente.dato)) {
+        const eliminado = anterior.siguiente;
+        anterior.siguiente = eliminado.siguiente;
+        if (eliminado === this.cola) {
+          this.cola = anterior;
+        }
+        this.tamanio--;
+        return eliminado.dato;
+      }
+      anterior = anterior.siguiente;
+    }
+    return null;
+  }
+
   estaVacia() {
     return this.tamanio === 0;
   }
