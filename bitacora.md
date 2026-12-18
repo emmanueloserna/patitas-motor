@@ -36,3 +36,53 @@ cabeza
 ```
 
 Los nodos de control de peso y limpieza dental siguen existiendo un momento en memoria, pero ninguna variable ni ningún nodo apunta a ellos, así que ya no hay forma de llegar. Para el programa es como si se hubieran borrado, y el recolector de basura de JavaScript los termina liberando. Por eso en una lista enlazada hay que tener cuidado al cambiar un `siguiente`: si se pierde el enlace, se pierde todo lo que venía después.
+
+## MiniReto 2: La clase ListaEnlazada
+
+`src/ListaEnlazada.js` guarda tres cosas: `cabeza` (primer nodo), `cola` (último nodo) y `tamanio`.
+
+### agregarAlFinal
+
+```
+Antes:   cabeza → [A] → [B] ← cola
+Nuevo:   [C]
+Paso 1:  cola.siguiente = C     [A] → [B] → [C]
+Paso 2:  cola = C               cabeza → [A] → [B] → [C] ← cola
+```
+
+Si la lista está vacía, el nuevo nodo es cabeza y cola a la vez.
+
+### agregarAlInicio
+
+```
+Antes:   cabeza → [A] → [B] ← cola
+Nuevo:   [C]
+Paso 1:  C.siguiente = cabeza   [C] → [A] → [B]
+Paso 2:  cabeza = C             cabeza → [C] → [A] → [B] ← cola
+```
+
+Si la lista estaba vacía, además la cola pasa a ser el nuevo nodo.
+
+### Pruebas (`node pruebas/lista.js`)
+
+| Caso | Resultado | cabeza | cola | tamaño |
+|---|---|---|---|---|
+| agregarAlFinal en vacía | OK | A | A | 1 |
+| agregarAlFinal con 1 nodo | OK | A | B | 2 |
+| agregarAlFinal con varios | OK | A | C | 3 |
+| agregarAlInicio en vacía | OK | A | A | 1 |
+| agregarAlInicio con 1 nodo | OK | B | A | 2 |
+| agregarAlInicio con varios | OK | C | A | 3 |
+
+En todos los casos también reviso que `cola.siguiente` sea `null`.
+
+### Complejidad
+
+| Método | Tiempo | Por qué |
+|---|---|---|
+| agregarAlFinal | O(1) | gracias a `cola` no hay que recorrer para encontrar el último |
+| agregarAlInicio | O(1) | solo se cambian dos referencias |
+| recorrer, aArreglo | O(n) | pasan por todos los nodos |
+| estaVacia, obtenerTamanio | O(1) | leen `tamanio`, que se actualiza en cada inserción |
+
+Sin la referencia `cola`, agregar al final sería O(n), porque tocaría caminar desde la cabeza hasta el último nodo cada vez.
