@@ -39,7 +39,7 @@ Los nodos de control de peso y limpieza dental siguen existiendo un momento en m
 
 ## MiniReto 2: La clase ListaEnlazada
 
-`src/ListaEnlazada.js` guarda tres cosas: `cabeza` (primer nodo), `cola` (último nodo) y `tamanio`.
+`src/estructuras/ListaEnlazada.js` guarda tres cosas: `cabeza` (primer nodo), `cola` (último nodo) y `tamanio`.
 
 ### agregarAlFinal
 
@@ -144,7 +144,7 @@ La lista es simple: cada nodo solo sabe quién va **después**, no quién va ant
 
 ## MiniReto 4: Registro clínico v0.1
 
-`src/RegistroClinico.js` guarda un `Map` donde la llave es el nombre de la mascota y el valor es una `ListaEnlazada` con sus atenciones en orden. `registrarAtencion(mascota, atencion)` crea la lista la primera vez y después agrega al final en O(1).
+`src/dominio/RegistroClinico.js` guarda un `Map` donde la llave es el nombre de la mascota y el valor es una `ListaEnlazada` con sus atenciones en orden. `registrarAtencion(mascota, atencion)` crea la lista la primera vez y después agrega al final en O(1).
 
 `node src/reporte.js` muestra para cada mascota su historial, el número de atenciones, el costo total y la última vacunación:
 
@@ -170,7 +170,7 @@ Para un historial clínico casi siempre se agrega al final y se recorre completo
 
 ## MiniReto 5: La cola de la recepción
 
-`src/Cola.js` reutiliza `Nodo`. Guarda `frente` (por donde salen), `final` (por donde entran) y `cantidad`. Un turno es un objeto `{ mascota, tutor, horaLlegada, motivo }`.
+`src/estructuras/Cola.js` reutiliza `Nodo`. Guarda `frente` (por donde salen), `final` (por donde entran) y `cantidad`. Un turno es un objeto `{ mascota, tutor, horaLlegada, motivo }`.
 
 ### Dibujo
 
@@ -207,7 +207,7 @@ Todas dan OK: desencolar en cola vacía devuelve null; con 5 turnos el tamaño e
 
 ## MiniReto 6: Urgencias primero
 
-`src/Recepcion.js` tiene dos colas, `urgencias` y `generales`. `registrarLlegada(turno)` mete el turno en la cola que le toca y `llamarSiguiente()` saca primero de urgencias y, solo si está vacía, de generales. Si no hay nadie, devuelve `null`.
+`src/dominio/Recepcion.js` tiene dos colas, `urgencias` y `generales`. `registrarLlegada(turno)` mete el turno en la cola que le toca y `llamarSiguiente()` saca primero de urgencias y, solo si está vacía, de generales. Si no hay nadie, devuelve `null`.
 
 ### Cálculo a mano (antes de programar)
 
@@ -242,11 +242,11 @@ La prioridad funciona para las urgencias (8 minutos de espera promedio), pero lo
 
 ### Pila con nodos
 
-`src/Pila.js` apila y desapila siempre por el `tope`. Con nodos, apilar es crear un nodo que apunta al tope actual y moverlo; desapilar es mover el tope a su `siguiente`. Las dos son O(1), igual que `verTope`, `estaVacia` y `tamanio`. Con un arreglo también se podría (`push` y `pop` son O(1)), pero usar nodos me deja reutilizar la clase `Nodo` y no depende de cómo JavaScript agranda los arreglos por dentro.
+`src/estructuras/Pila.js` apila y desapila siempre por el `tope`. Con nodos, apilar es crear un nodo que apunta al tope actual y moverlo; desapilar es mover el tope a su `siguiente`. Las dos son O(1), igual que `verTope`, `estaVacia` y `tamanio`. Con un arreglo también se podría (`push` y `pop` son O(1)), pero usar nodos me deja reutilizar la clase `Nodo` y no depende de cómo JavaScript agranda los arreglos por dentro.
 
 ### Editor
 
-`src/Editor.js` envuelve el `RegistroClinico`. Cada cambio se guarda como una acción `{ tipo, mascota, atencion, anterior }` en la pila de deshacer.
+`src/dominio/Editor.js` envuelve el `RegistroClinico`. Cada cambio se guarda como una acción `{ tipo, mascota, atencion, anterior }` en la pila de deshacer.
 
 - **deshacer:** saca la última acción y hace lo contrario (si fue agregar, elimina; si fue eliminar, devuelve la atención a su lugar usando `anterior`). La acción pasa a la pila de rehacer.
 - **rehacer:** saca de la pila de rehacer, vuelve a hacer la acción y la regresa a la pila de deshacer.
@@ -289,7 +289,7 @@ Resultado: las 7 atenciones quedan cada una en el historial correcto, y el de Lu
 
 ## MiniReto 9: El catálogo como árbol
 
-`src/catalogo.js` guarda los servicios de Patitas como un árbol: cada categoría tiene `servicios` y `subcategorias`, y cada subcategoría es a su vez una categoría. Por eso la recursión encaja: el mismo problema se repite en tamaño más pequeño.
+`src/dominio/catalogo.js` guarda los servicios de Patitas como un árbol: cada categoría tiene `servicios` y `subcategorias`, y cada subcategoría es a su vez una categoría. Por eso la recursión encaja: el mismo problema se repite en tamaño más pequeño.
 
 ### Las tres partes de cada función
 
@@ -314,4 +314,131 @@ contarServicios(Cirugías)                 servicios propios: 0
 Cirugías devuelve 0 + 2 + 1 = 3
 ```
 
-La pila de llamadas nunca pasa de 2 niveles debajo de Cirugías, porque ese es el tamaño del árbol en esa rama.
+En la pila de llamadas nunca hay más de 2 llamadas a la vez: la de Cirugías y la de la subcategoría que se está contando. Cada subcategoría termina (caso base) y sale de la pila antes de que entre la siguiente.
+
+## MiniReto 10: Buscar en el catálogo y armar paquetes
+
+Las cuatro funciones nuevas de `src/dominio/catalogo.js` siguen el mismo patrón del MiniReto 9: primero miran los servicios propios de la categoría y después bajan a cada subcategoría.
+
+| Función | Caso base | Reducción | Combinación |
+|---|---|---|---|
+| buscarServicio | el servicio está en la categoría actual (lo devuelve) o la categoría no tiene hijas (devuelve null) | buscar en cada subcategoría | apenas una subcategoría devuelve algo distinto de null, se devuelve sin revisar las demás |
+| rutaDeServicio | el servicio está en la categoría actual: devuelve `[categoría, servicio]` | buscar la ruta en cada subcategoría | si una hija encuentra la ruta, se le pone adelante el nombre de la categoría actual |
+| sumarPrecios | categoría sin hijas: suma solo sus precios | sumar cada subcategoría | mis precios + lo que devuelve cada hija |
+| serviciosEnRango | categoría sin hijas: devuelve sus servicios dentro del rango | pedir el rango a cada subcategoría | mis servicios en rango + los de cada hija |
+
+`precioPaquete` no es recursiva: llama a `sumarPrecios` y aplica el 10 % de descuento una sola vez sobre el total. Si cada nivel aplicara su propio descuento, las categorías más profundas quedarían con descuentos acumulados.
+
+### Traza de rutaDeServicio(Patitas, "Gata")
+
+```
+rutaDeServicio(Patitas)                 "Gata" no está en sus servicios
+├── rutaDeServicio(Consultas)           no está
+│   └── rutaDeServicio(Especializada)   no está y no tiene hijas → null
+│   Consultas devuelve null
+└── rutaDeServicio(Cirugías)            no está
+    └── rutaDeServicio(Esterilización)  ¡está! → ["Esterilización", "Gata"]
+    Cirugías devuelve ["Cirugías", "Esterilización", "Gata"]
+Patitas devuelve ["Patitas", "Cirugías", "Esterilización", "Gata"]
+```
+
+Vacunas nunca se visita: la búsqueda se corta apenas encuentra el servicio. La pila más alta tiene 3 llamadas (Patitas → Cirugías → Esterilización).
+
+### Resultados (`node pruebas/busquedas.js`)
+
+| Prueba | Resultado |
+|---|---|
+| buscarServicio("Rabia"), primer nivel | `{ nombre: "Rabia", precio: 45000 }` |
+| buscarServicio("Cardiología"), el nivel más profundo | `{ nombre: "Cardiología", precio: 130000 }` |
+| buscarServicio("Peluquería"), no existe | `null` |
+| rutaDeServicio("Rabia") | Patitas → Vacunas → Rabia |
+| sumarPrecios(Cirugías) | 280.000 + 350.000 + 150.000 = $780.000 |
+| precioPaquete(Cirugías) | 780.000 × 0,9 = $702.000 |
+| serviciosEnRango(80.000 a 150.000) | Consulta a domicilio, Dermatología, Cardiología, Con anestesia, Triple felina |
+| serviciosEnRango sin coincidencias | `[]` |
+
+## MiniReto 11: Recursión sobre la lista enlazada
+
+Una lista enlazada también es recursiva: una lista es un nodo seguido de otra lista más corta. Por eso cada método recursivo de `ListaEnlazada` usa un ayudante que recibe un nodo, y el caso base es siempre el nodo `null` (la lista vacía).
+
+| Método | Caso base (`nodo === null`) | Reducción | Combinación |
+|---|---|---|---|
+| tamanioRecursivo | devuelve 0 | contar desde `nodo.siguiente` | 1 + lo que cuente el resto |
+| costoTotalRecursivo | devuelve 0 | sumar desde `nodo.siguiente` | costo de este nodo + la suma del resto |
+| buscarRecursivo | devuelve null | buscar desde `nodo.siguiente` | si este nodo cumple, lo devuelve sin bajar más |
+| imprimirAlReves | no imprime nada | imprimir primero el resto | imprime este nodo al regresar, después del resto |
+
+### Traza de tamanioRecursivo con el historial de Lola (3 atenciones)
+
+```
+contar(Vacunación anual)          → espera a contar(Control de peso)
+  contar(Control de peso)         → espera a contar(Limpieza dental)
+    contar(Limpieza dental)       → espera a contar(null)
+      contar(null)                → caso base, devuelve 0
+    devuelve 1 + 0 = 1
+  devuelve 1 + 1 = 2
+devuelve 1 + 2 = 3
+```
+
+En el punto más alto hay 4 llamadas en la pila: una por nodo más la del caso base. En general la pila crece a n + 1.
+
+### Traza de imprimirAlReves con Lola
+
+```
+imprimirDesde(Vacunación)       baja sin imprimir
+  imprimirDesde(Control)        baja sin imprimir
+    imprimirDesde(Limpieza)     baja sin imprimir
+      imprimirDesde(null)       caso base, regresa
+    imprime "20/05 Limpieza dental"
+  imprime "15/03 Control de peso"
+imprime "02/02 Vacunación anual"
+```
+
+La lista no tiene enlaces hacia atrás. Lo que permite imprimir al revés es la pila de llamadas, que guarda los nodos pendientes y los suelta en orden inverso.
+
+### Resultados (`node pruebas/recursion.js`)
+
+| Mascota | tamanioRecursivo | costoTotalRecursivo | buscarRecursivo(vacunación) |
+|---|---|---|---|
+| Lola | 3 | $275.000 | igual a `buscar` |
+| Toby | 3 | $265.000 | igual a `buscar` |
+| Mía | 2 | $280.000 | igual a `buscar` |
+| lista vacía | 0 | 0 | null |
+
+### El límite de la pila
+
+| Nodos | Conteo iterativo | tamanioRecursivo |
+|---|---|---|
+| 1.000 | OK | OK |
+| 10.000 | OK | OK |
+| 20.000 | OK | `RangeError: Maximum call stack size exceeded` |
+| 100.000 | OK (0,65 ms) | `RangeError` |
+
+Cada llamada ocupa un espacio en la pila de llamadas y Node.js tiene un límite. El ciclo `while` usa espacio O(1) y no tiene ese problema.
+
+**Decisión:** para los historiales de Patitas (pocas atenciones por mascota) las versiones recursivas son seguras. Para listas muy largas se usan las versiones con ciclo.
+
+## MiniReto 12: Organización final y demostración, v1.0
+
+### Organización
+
+Moví los archivos de `src/` a tres carpetas según su papel, y actualicé los `require` de cada archivo:
+
+| Carpeta | Archivos | Qué guarda |
+|---|---|---|
+| `src/estructuras/` | Nodo, ListaEnlazada, Cola, Pila | estructuras genéricas, no saben nada de la veterinaria |
+| `src/dominio/` | RegistroClinico, Recepcion, Editor, catalogo | la lógica de Patitas, construida sobre las estructuras |
+| `src/datos/` | datosClinica, llegadasManana | datos de ejemplo |
+
+### Demostración (`node demo.js`)
+
+Corre en orden las cuatro partes del proyecto:
+
+1. Catálogo de servicios con sangría: 9 servicios y 3 niveles.
+2. Mañana en la recepción con urgencias primero: espera promedio de 8,33 min para urgencias y de 58,75 min para generales.
+3. Registro con deshacer y rehacer: una consulta anotada en Toby por error se deshace y se anota en Lola. Después de esa acción nueva, rehacer ya no hace nada.
+4. Historiales finales de cada mascota con su costo total.
+
+### Pruebas (`node pruebas/todo.js`)
+
+`pruebas/todo.js` reúne una prueba normal y una de borde por cada estructura (lista, cola, pila, registro, recepción, editor y catálogo): 15 pruebas, todas en OK.
