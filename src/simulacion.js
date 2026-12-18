@@ -1,9 +1,9 @@
 // Simula la mañana minuto a minuto: un consultorio, 20 minutos por atención.
 // Solo se puede llamar a quien ya llegó.
-const Recepcion = require("./Recepcion");
-const RegistroClinico = require("./RegistroClinico");
-const Editor = require("./Editor");
-const { llegadas } = require("./llegadasManana");
+const Recepcion = require("./dominio/Recepcion");
+const RegistroClinico = require("./dominio/RegistroClinico");
+const Editor = require("./dominio/Editor");
+const { llegadas } = require("./datos/llegadasManana");
 
 const DURACION = 20;
 

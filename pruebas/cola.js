@@ -1,5 +1,5 @@
 // Pruebas de la Cola con turnos de la recepción, y medición contra un arreglo con shift.
-const Cola = require("../src/Cola");
+const Cola = require("../src/estructuras/Cola");
 
 function revisar(nombre, condicion) {
   console.log(`${condicion ? "OK   " : "FALLA"} ${nombre}`);

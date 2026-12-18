@@ -286,3 +286,32 @@ Resultado: las 7 atenciones quedan cada una en el historial correcto, y el de Lu
 | Cola | FIFO: el primero que llega sale primero | turnos de urgencias y de consultas generales | encolar y desencolar O(1) |
 | Pila | LIFO: el último que entra sale primero | deshacer y rehacer cambios en el registro | apilar y desapilar O(1) |
 | Map | llave → valor | nombre de la mascota → su historial | buscar por nombre O(1) en promedio |
+
+## MiniReto 9: El catálogo como árbol
+
+`src/catalogo.js` guarda los servicios de Patitas como un árbol: cada categoría tiene `servicios` y `subcategorias`, y cada subcategoría es a su vez una categoría. Por eso la recursión encaja: el mismo problema se repite en tamaño más pequeño.
+
+### Las tres partes de cada función
+
+| Función | Caso base | Reducción | Combinación |
+|---|---|---|---|
+| contarServicios | categoría sin subcategorías: devuelve cuántos servicios tiene | llamar con cada subcategoría | mis servicios + la suma de lo que devuelve cada subcategoría |
+| listarCatalogo | categoría sin subcategorías: imprime su nombre y sus servicios y termina | llamar con cada subcategoría y `nivel + 1` | no devuelve nada; la sangría `" ".repeat(nivel * 2)` muestra la jerarquía |
+| profundidad | categoría sin subcategorías: vale 1 | llamar con cada subcategoría | 1 + la profundidad más grande de sus hijas |
+
+### Resultados (`node pruebas/catalogo.js`)
+
+- `contarServicios(Patitas)` = **9**.
+- `profundidad(Patitas)` = **3** (Patitas → Consultas → Especializada).
+- Después de agregar Oftalmología dentro de Especializada, la profundidad pasa a **4** y los servicios a 10.
+
+### Traza de contarServicios(Cirugías)
+
+```
+contarServicios(Cirugías)                 servicios propios: 0
+├── contarServicios(Esterilización)       servicios propios: 2, sin hijas → devuelve 2
+└── contarServicios(Limpieza dental)      servicios propios: 1, sin hijas → devuelve 1
+Cirugías devuelve 0 + 2 + 1 = 3
+```
+
+La pila de llamadas nunca pasa de 2 niveles debajo de Cirugías, porque ese es el tamaño del árbol en esa rama.
