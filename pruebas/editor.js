@@ -1,6 +1,6 @@
 // Secuencia de deshacer/rehacer con el estado de las dos pilas en cada paso.
-const RegistroClinico = require("../src/RegistroClinico");
-const Editor = require("../src/Editor");
+const RegistroClinico = require("../src/dominio/RegistroClinico");
+const Editor = require("../src/dominio/Editor");
 
 const editor = new Editor(new RegistroClinico());
 const A = { fecha: "01/06", motivo: "A: Consulta general", costo: 60000 };

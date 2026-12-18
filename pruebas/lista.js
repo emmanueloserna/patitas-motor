@@ -1,5 +1,5 @@
 // Pruebas de agregarAlFinal y agregarAlInicio: lista vacía, con 1 nodo y con varios.
-const ListaEnlazada = require("../src/ListaEnlazada");
+const ListaEnlazada = require("../src/estructuras/ListaEnlazada");
 
 function revisar(nombre, lista, cabeza, cola, tamanio) {
   const ok =

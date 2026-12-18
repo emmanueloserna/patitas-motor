@@ -1,4 +1,4 @@
-const Pila = require("./Pila");
+const Pila = require("../estructuras/Pila");
 
 // Envuelve el registro clínico para poder deshacer y rehacer cambios.
 // Cada cambio se guarda como una acción: { tipo, mascota, atencion, anterior }.

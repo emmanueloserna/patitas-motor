@@ -1,5 +1,5 @@
 // Pruebas de las funciones recursivas del catálogo.
-const c = require("../src/catalogo");
+const c = require("../src/dominio/catalogo");
 
 function revisar(nombre, obtenido, esperado) {
   const ok = JSON.stringify(obtenido) === JSON.stringify(esperado);

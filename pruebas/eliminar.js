@@ -1,5 +1,5 @@
 // Pruebas de buscar, insertarDespuesDe y eliminar, con sus casos borde.
-const ListaEnlazada = require("../src/ListaEnlazada");
+const ListaEnlazada = require("../src/estructuras/ListaEnlazada");
 
 function crear(...datos) {
   const lista = new ListaEnlazada();

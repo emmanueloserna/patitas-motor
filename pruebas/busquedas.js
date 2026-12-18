@@ -1,5 +1,5 @@
 // Pruebas de buscarServicio, rutaDeServicio, precioPaquete y serviciosEnRango.
-const c = require("../src/catalogo");
+const c = require("../src/dominio/catalogo");
 
 function revisar(nombre, obtenido, esperado) {
   const ok = JSON.stringify(obtenido) === JSON.stringify(esperado);

@@ -1,7 +1,7 @@
 // Reporte de historiales clínicos de Patitas.
 // Uso: node src/reporte.js
-const RegistroClinico = require("./RegistroClinico");
-const { atenciones } = require("./datosClinica");
+const RegistroClinico = require("./dominio/RegistroClinico");
+const { atenciones } = require("./datos/datosClinica");
 
 function pesos(valor) {
   return "$" + valor.toLocaleString("es-CO");

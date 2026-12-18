@@ -1,4 +1,4 @@
-const ListaEnlazada = require("./ListaEnlazada");
+const ListaEnlazada = require("../estructuras/ListaEnlazada");
 
 // Guarda el historial de cada mascota: Map nombre -> ListaEnlazada de atenciones.
 class RegistroClinico {

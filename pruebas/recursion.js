@@ -1,7 +1,7 @@
 // Compara las versiones recursivas de la lista con las iterativas.
-const RegistroClinico = require("../src/RegistroClinico");
-const ListaEnlazada = require("../src/ListaEnlazada");
-const { atenciones } = require("../src/datosClinica");
+const RegistroClinico = require("../src/dominio/RegistroClinico");
+const ListaEnlazada = require("../src/estructuras/ListaEnlazada");
+const { atenciones } = require("../src/datos/datosClinica");
 
 function revisar(nombre, condicion) {
   console.log(`${condicion ? "OK   " : "FALLA"} ${nombre}`);
