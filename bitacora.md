@@ -141,3 +141,29 @@ La lista es simple: cada nodo solo sabe quién va **después**, no quién va ant
 | insertarDespuesDe | O(n) | primero hay que encontrar el nodo; enlazar es O(1) |
 | eliminar cabeza | O(1) | no hay que recorrer |
 | eliminar del medio o la cola | O(n) | hay que llegar al nodo anterior |
+
+## MiniReto 4: Registro clínico v0.1
+
+`src/RegistroClinico.js` guarda un `Map` donde la llave es el nombre de la mascota y el valor es una `ListaEnlazada` con sus atenciones en orden. `registrarAtencion(mascota, atencion)` crea la lista la primera vez y después agrega al final en O(1).
+
+`node src/reporte.js` muestra para cada mascota su historial, el número de atenciones, el costo total y la última vacunación:
+
+| Mascota | Atenciones | Costo total | Última vacunación |
+|---|---|---|---|
+| Lola | 3 | $275.000 | 02/02 |
+| Toby | 3 | $265.000 | 05/04 |
+| Mía | 2 | $280.000 | sin registro |
+
+La última vacunación sale de `buscar(a => a.motivo.includes("Vacunación"))`, sin usar índices. `buscar` devuelve la primera coincidencia; en estos datos cada mascota tiene a lo sumo una vacunación, así que la primera también es la última. Si una mascota tuviera varias, habría que recorrer toda la lista quedándose con la última que cumpla.
+
+### Lista enlazada contra arreglo
+
+| Operación | Lista enlazada (con cola) | Arreglo | Comentario |
+|---|---|---|---|
+| Agregar al final | O(1) | O(1) (`push`) | empate |
+| Agregar al inicio | O(1) | O(n) (`unshift` corre todos los elementos) | gana la lista |
+| Acceder a la posición k | O(n) (hay que caminar k nodos) | O(1) (`arr[k]`) | gana el arreglo |
+| Buscar por condición | O(n) | O(n) | empate |
+| Eliminar el primero | O(1) | O(n) (`shift` corre todo) | gana la lista |
+
+Para un historial clínico casi siempre se agrega al final y se recorre completo, así que la lista funciona bien. Si se necesitara saltar a "la atención número 50", el arreglo sería mejor.
