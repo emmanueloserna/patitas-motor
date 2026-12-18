@@ -112,6 +112,45 @@ class ListaEnlazada {
     return null;
   }
 
+  // ---------- Versiones recursivas (MiniReto 11) ----------
+  // Cada una usa un ayudante que recibe un nodo; la lista vacía (nodo null) es el caso base.
+
+  tamanioRecursivo() {
+    const contar = (nodo) => (nodo === null ? 0 : 1 + contar(nodo.siguiente));
+    return contar(this.cabeza);
+  }
+
+  costoTotalRecursivo() {
+    const sumar = (nodo) => (nodo === null ? 0 : nodo.dato.costo + sumar(nodo.siguiente));
+    return sumar(this.cabeza);
+  }
+
+  buscarRecursivo(condicion) {
+    const buscarDesde = (nodo) => {
+      if (nodo === null) {
+        return null;
+      }
+      if (condicion(nodo.dato)) {
+        return nodo.dato;
+      }
+      return buscarDesde(nodo.siguiente);
+    };
+    return buscarDesde(this.cabeza);
+  }
+
+  // Imprime del último al primero sin arreglos ni pilas propias:
+  // primero baja hasta el final y imprime al ir regresando.
+  imprimirAlReves(formato = (dato) => dato) {
+    const imprimirDesde = (nodo) => {
+      if (nodo === null) {
+        return;
+      }
+      imprimirDesde(nodo.siguiente);
+      console.log(formato(nodo.dato));
+    };
+    imprimirDesde(this.cabeza);
+  }
+
   estaVacia() {
     return this.tamanio === 0;
   }
