@@ -85,4 +85,79 @@ function profundidad(categoria) {
   return 1 + masProfunda;
 }
 
-module.exports = { crearCatalogo, contarServicios, listarCatalogo, profundidad };
+// ---------- Búsquedas y paquetes (MiniReto 10) ----------
+
+// Devuelve el servicio con ese nombre o null. Apenas lo encuentra, deja de buscar.
+function buscarServicio(categoria, nombre) {
+  for (const servicio of categoria.servicios) {
+    if (servicio.nombre === nombre) {
+      return servicio;
+    }
+  }
+  for (const sub of categoria.subcategorias) {
+    const encontrado = buscarServicio(sub, nombre);
+    if (encontrado !== null) {
+      return encontrado;
+    }
+  }
+  return null;
+}
+
+// Camino de categorías desde la raíz hasta el servicio, o null si no existe.
+function rutaDeServicio(categoria, nombre) {
+  for (const servicio of categoria.servicios) {
+    if (servicio.nombre === nombre) {
+      return [categoria.nombre, servicio.nombre];
+    }
+  }
+  for (const sub of categoria.subcategorias) {
+    const ruta = rutaDeServicio(sub, nombre);
+    if (ruta !== null) {
+      return [categoria.nombre, ...ruta];
+    }
+  }
+  return null;
+}
+
+// Suma recursiva de todos los precios de una categoría (sin descuento).
+function sumarPrecios(categoria) {
+  let total = 0;
+  for (const servicio of categoria.servicios) {
+    total += servicio.precio;
+  }
+  for (const sub of categoria.subcategorias) {
+    total += sumarPrecios(sub);
+  }
+  return total;
+}
+
+// Precio de llevar todos los servicios de una categoría: suma todo y aplica el 10 % una sola vez.
+function precioPaquete(categoria) {
+  return sumarPrecios(categoria) * 0.9;
+}
+
+// Servicios con precio entre minimo y maximo (incluidos), en cualquier nivel.
+function serviciosEnRango(categoria, minimo, maximo) {
+  const resultado = [];
+  for (const servicio of categoria.servicios) {
+    if (servicio.precio >= minimo && servicio.precio <= maximo) {
+      resultado.push(servicio);
+    }
+  }
+  for (const sub of categoria.subcategorias) {
+    resultado.push(...serviciosEnRango(sub, minimo, maximo));
+  }
+  return resultado;
+}
+
+module.exports = {
+  crearCatalogo,
+  contarServicios,
+  listarCatalogo,
+  profundidad,
+  buscarServicio,
+  rutaDeServicio,
+  sumarPrecios,
+  precioPaquete,
+  serviciosEnRango,
+};
